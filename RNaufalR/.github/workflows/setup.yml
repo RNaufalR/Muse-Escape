@@ -1,0 +1,44 @@
+name: Setup Repo dari ZIP
+on:
+  push:
+    paths:
+      - '**.zip'
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ekstrak ZIP & Bersihkan Workflow
+        run: |
+          mkdir temp
+          for f in *.zip; do
+            unzip -o "$f" -d temp
+            rm "$f"
+          done
+
+          # Keluarkan isi jika terbungkus 1 folder induk
+          cd temp
+          items=(*)
+          if [ ${#items[@]} -eq 1 ] && [ -d "${items[0]}" ]; then
+            shopt -s dotglob
+            mv "${items[0]}"/* ..
+          else
+            shopt -s dotglob
+            mv * ..
+          fi
+          cd ..
+          rm -rf temp
+
+          # Hapus file workflow ini agar repo bersih
+          rm -rf .github/workflows/setup.yml
+          rmdir --ignore-fail-on-non-empty -p .github/workflows 2>/dev/null || true
+
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add .
+          git commit -m "Initial commit dari file ZIP"
+          git push
+          
