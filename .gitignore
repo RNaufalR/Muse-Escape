@@ -1,0 +1,14 @@
+# Live endpoints and tunnel state - never commit
+ENDPOINT.txt
+*.log
+.muse-tunnels/
+
+# Secrets
+.env
+*.key
+*.pem
+known_hosts
+
+# OS / editor noise
+.DS_Store
+__pycache__/
